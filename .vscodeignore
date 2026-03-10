@@ -1,0 +1,10 @@
+.vscode/**
+.devcontainer/**
+.claude/**
+src/**
+server/**
+node_modules/**
+test-client.js
+tsconfig.json
+.gitignore
+*.vsix

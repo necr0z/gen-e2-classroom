@@ -1,0 +1,23 @@
+{
+  "name": "Workshop Collab",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
+
+  // Install deps for both the extension and the server on container create
+  "postCreateCommand": "npm install && cd server && npm install",
+
+  // Expose the server port so the trainer can share via ngrok or Codespace port forwarding
+  "forwardPorts": [3000],
+
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      },
+      "extensions": [
+        // Useful for workshop development
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  }
+}

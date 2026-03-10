@@ -1,0 +1,45 @@
+{
+  "name": "workshop-collab",
+  "displayName": "Workshop Collab",
+  "description": "Multiplayer collaborative sessions for Gen-E2 coding workshops",
+  "version": "0.0.1",
+  "publisher": "palo-it",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "workshop-collab.joinRoom",
+        "title": "Workshop: Join Room"
+      }
+    ],
+    "views": {
+      "panel": [
+        {
+          "type": "webview",
+          "id": "workshop-collab.participantPanel",
+          "name": "Workshop"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
+    "watch": "npm run compile -- --watch",
+    "package": "npm run compile && vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.7.0"
+  }
+}
