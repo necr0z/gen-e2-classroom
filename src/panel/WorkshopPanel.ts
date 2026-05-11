@@ -22,16 +22,17 @@ export class WorkshopPanelProvider implements vscode.WebviewViewProvider {
     webviewView.webview.onDidReceiveMessage((msg) => {
       if (msg.type === 'open_peer') { this._onOpenPeer.fire(msg.userId); }
       if (msg.type === 'teacher_command') { this._onTeacherCommand.fire(msg.command); }
+      // Webview signals it's ready — replay cached state now that JS is loaded
+      if (msg.type === 'ready') {
+        if (this._cachedUser) {
+          webviewView.webview.postMessage({ type: 'set_user', ...this._cachedUser });
+        }
+        if (this._cachedParticipants.length > 0) {
+          const peers = this._cachedParticipants.filter(p => p.userId !== this._currentUserId);
+          webviewView.webview.postMessage({ type: 'room_update', participants: peers });
+        }
+      }
     });
-
-    // Webview just opened — replay cached state so it's never blank
-    if (this._cachedUser) {
-      webviewView.webview.postMessage({ type: 'set_user', ...this._cachedUser });
-    }
-    if (this._cachedParticipants.length > 0) {
-      const peers = this._cachedParticipants.filter(p => p.userId !== this._currentUserId);
-      webviewView.webview.postMessage({ type: 'room_update', participants: peers });
-    }
   }
 
   setCurrentUser(userId: string) {
@@ -314,7 +315,7 @@ export class WorkshopPanelProvider implements vscode.WebviewViewProvider {
         <div class="file">—</div>
         <div class="preview waiting">waiting for code...</div>
       \`;
-      card.querySelector('.spotlight-btn').addEventListener('click', (e) => {
+      card.querySelector('.spotlight-btn')?.addEventListener('click', (e) => {
         e.stopPropagation();
         sendCmd({ command: 'spotlight_student', targetUserId: userId, targetDisplayName: displayName });
       });
@@ -323,6 +324,9 @@ export class WorkshopPanelProvider implements vscode.WebviewViewProvider {
       });
       return card;
     }
+
+    // Signal to the extension host that the webview JS is loaded and ready
+    vscode.postMessage({ type: 'ready' });
   </script>
 </body>
 </html>`;
